@@ -4,6 +4,11 @@ What changed for you in each version of Whose Turn. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Changed
+
+- What a report sends along is now short and readable: the versions in use, how each kind of source is doing with its errors of the last day, what you changed from the defaults, and exact numbers instead of ranges. Scroll position, font size and the open panel are no longer sent. You can still see the exact contents under What is sent before you send. RMA-481.
+- A report you ask Claude to file now also says which browser, screen size and theme your window had, if a window was open in the last day. RMA-481.
+
 ### Fixed
 
 - When GitHub's search limit runs out, only the part that needs search fails: your notifications and workflow runs still come in, at the slower pace the monitor keeps while a limit lasts, instead of the whole GitHub source stopping. RMA-483.

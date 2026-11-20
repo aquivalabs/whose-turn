@@ -21,7 +21,8 @@ import { resolveMode, sizeBody } from './lib/window-mode.ts';
 import { SERVER_DOWN, TEXT_KEPT, errorProblem, writeProblem } from './lib/problems.ts';
 import type { ApiError, FeedItem, Lifecycle, Marks, Snapshot, StreamEvent, Todo } from './lib/types.ts';
 import { show as showBackdrop } from './backdrop.ts';
-import { themeVariablesOf } from './scheme.ts';
+import { dark, themeVariablesOf } from './scheme.ts';
+import { describeClient } from './lib/client-report.ts';
 import { liveStatus } from './lib/live-status.ts';
 import { LAST_WORKSPACE_KEY } from './lib/storage-keys.ts';
 import { text, type TextKey } from './i18n/index.ts';
@@ -54,12 +55,6 @@ export const snapshot = shallowReactive<Snapshot>({
   update: { current: '', latest: '', available: false, state: 'idle' },
   notifications: { desktop: true },
 });
-/** Each panel's scroll element, handed over on mount and cleared on unmount, so other islands read it here and not from the DOM. */
-export const scrollers = shallowReactive<Partial<Record<'your_move' | 'waiting' | 'feed', HTMLElement | null>>>({});
-/** The ref callback a panel gives its scroll element, so it lands in `scrollers` under the panel's key. */
-export const holdScroller = (panel: keyof typeof scrollers) => (element: unknown) => {
-  scrollers[panel] = (element as HTMLElement | null) ?? null;
-};
 export const ui = reactive({
   ws: new URLSearchParams(location.search).get('ws') || lastWorkspace.value,
   open: new Set<string>(),
@@ -307,6 +302,10 @@ watch(awaitingReturn, (waiting) => (waiting ? recovery.resume() : recovery.pause
   flush: 'sync',
 });
 
+/** What this window is: browser, display, theme and mode, sent on every stream connection and with a report. docs/mechanisms/report-diagnostics.md. */
+export const clientHere = () =>
+  describeClient({ navigator, screen, devicePixelRatio, innerWidth, innerHeight, dark: dark.value, mode: ui.mode });
+
 // docs/adr/0002-vueuse-in-the-window.md (SSE stream)
 const stream = useEventSource<[], StreamEvent>('/api/stream', [], {
   immediate: false,
@@ -323,6 +322,7 @@ watch(
       ui.lifecycle = '';
       ui.status = '';
       ui.reconnects++;
+      post('/api/client', { client: clientHere() }).catch(() => {});
     }
   },
   { flush: 'sync' },

@@ -46,7 +46,7 @@ test('a rate limit in a GitHub part becomes the failure of that part, with its s
   assert.equal(result.errors.notifications, undefined);
 });
 
-test('a workspace whose GitHub part is rate limited reports PARTIAL with that part, and still backs off (RMA-483)', async () => {
+test('a workspace whose GitHub part is rate limited keeps PARTIAL with that part as its failure, and still backs off (RMA-483)', async () => {
   // Setup
   process.env.GH_TOKEN = 'stub';
   const recorded = [];
@@ -58,7 +58,7 @@ test('a workspace whose GitHub part is rate limited reports PARTIAL with that pa
   };
   const built = createWorkspace(
     { id: 'w', name: 'Work', key_pattern: 'PROJ-\\d+', rules: DEFAULT_RULES, connectors: [{ type: 'github', id: 'gh', repo: 'acme/app', me: 'pat' }] },
-    { dataDir: scratchDir('whose-turn-'), historyDays: 14, http: { fetchJson }, notify: () => {}, onFailure: (...args) => recorded.push(args) },
+    { dataDir: scratchDir('whose-turn-'), historyDays: 14, http: { fetchJson }, notify: () => {}, onPoll: (...args) => recorded.push(args) },
   );
 
   // Exercise
@@ -66,7 +66,8 @@ test('a workspace whose GitHub part is rate limited reports PARTIAL with that pa
 
   // Verify
   assert.equal(outcome.rateLimited, true);
-  assert.deepEqual(recorded, [['github', 'PARTIAL', { part: 'pulls', code: 'RATE_LIMITED', error: 'RateLimited', status: 403, limit: 'search' }]]);
+  assert.deepEqual(recorded, [['github', 'PARTIAL']]);
+  assert.deepEqual(built.diagnosticFacts().failures.map((failure) => failure.detail), [{ part: 'pulls', code: 'RATE_LIMITED', error: 'RateLimited', status: 403, limit: 'search' }]);
 });
 
 test('the poll delay doubles while rate limited, caps at 15 minutes and resets afterwards', () => {

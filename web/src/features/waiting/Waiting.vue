@@ -4,7 +4,7 @@ import { CLOCK } from '@/lib/icons.ts';
 import { computed } from 'vue';
 import { AnimatePresence, M as Motion } from 'motion-v';
 import { fade, leaving, listed } from '@/motion.ts';
-import { snapshot, now, holdScroller, noDataText } from '@/store.ts';
+import { snapshot, now, noDataText } from '@/store.ts';
 import { waitingRows, statusTone, hasPrColumn } from '@/lib/moves.ts';
 import { modifier } from '@/lib/bem.ts';
 import { age, when } from '@/lib/time.ts';
@@ -17,7 +17,6 @@ import RowScroll from '@/ui/RowScroll.vue';
 import Swap from '@/ui/Swap.vue';
 import { useText } from '@/i18n/index.ts';
 const t = useText();
-const holdPanelScroller = holdScroller('waiting');
 const MARK_APPROVED = '✓';
 const MARK_CHANGES = '✗';
 const rows = computed(() => {
@@ -53,7 +52,7 @@ const note = computed(() =>
     <Swap v-slot="{ face }" :face="rows.length ? 'list' : 'empty'">
     <Motion v-if="face === 'empty'" key="empty" v-bind="fade" as="p" class="empty">{{ noDataText('waiting.noData') || t('waiting.empty') }}</Motion>
     <Motion v-else-if="face === 'list'" key="list" v-bind="fade" class="island__fade">
-    <RowScroll @scroller="holdPanelScroller">
+    <RowScroll>
       <table class="table waiting__table">
         <thead>
           <tr>

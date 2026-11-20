@@ -113,6 +113,7 @@ test('a late reply for an older request is dropped', async () => {
 
 test('the reconnect counter advances each time the stream opens, so problem lines can clear', async () => {
   const status = ref('CLOSED');
+  vi.stubGlobal('fetch', vi.fn(() => new Promise(() => {})));
   vi.doMock('@vueuse/core', async (original) => ({
     ...(await original<object>()),
     useEventSource: () => ({ status, error: ref(null), data: ref(null), open: vi.fn() }),
@@ -250,7 +251,8 @@ test('a lifecycle message sets the state and the status; quitting closes the str
   const status = ref('OPEN');
   const error = ref<unknown>(null);
   const close = vi.fn();
-  vi.stubGlobal('fetch', vi.fn());
+  const fetch = vi.fn(() => new Promise(() => {}));
+  vi.stubGlobal('fetch', fetch);
   const closePage = vi.fn();
   vi.doMock('@vueuse/core', async (original) => ({
     ...(await original<object>()),
@@ -265,6 +267,7 @@ test('a lifecycle message sets the state and the status; quitting closes the str
   status.value = 'CONNECTING';
   status.value = 'OPEN';
   expect([store.ui.lifecycle, store.ui.status]).toEqual(['', '']);
+  expect(fetch).toHaveBeenCalledWith('/api/client', expect.objectContaining({ body: expect.stringContaining('"mode"') }));
   data.value = { lifecycle: 'quitting' };
   expect([store.ui.lifecycle, store.ui.status]).toEqual(['quitting', 'The monitor is stopped.']);
   expect(close).toHaveBeenCalledOnce();

@@ -5,7 +5,7 @@ import { browserOf } from '@/lib/browser.ts';
 import FeedbackSheet from './FeedbackSheet.vue';
 
 const answer = (body: object) => ({ ok: true, json: () => Promise.resolve(body) });
-const PREVIEW = { preview: { environment: { os: 'darwin' }, diagnostics: { channel: 'window', 'rows.your_move': '1-5' } }, preview_token: 'tok-1' };
+const PREVIEW = { preview: { environment: { os: 'darwin' }, diagnostics: { channel: 'window', 'sources.github.state': 'ok' } }, preview_token: 'tok-1' };
 const sentBody = (options?: RequestInit) => JSON.parse(String(options?.body || '{}'));
 /** Answers the preview, the list and the send by what each request is. */
 const routed = ({ list = { reports: [] } as object, sent = { reports: [] } as object } = {}) =>
@@ -81,10 +81,10 @@ test('opening the sheet asks for the preview once, and What is sent shows exactl
 
   await fireEvent.click(await screen.findByRole('button', { name: 'What is sent' }));
 
-  expect(screen.getByText(/"rows.your_move": "1-5"/)).toBeTruthy();
+  expect(screen.getByText(/"sources.github.state": "ok"/)).toBeTruthy();
   const previews = fetch.mock.calls.filter(([, options]) => options?.method === 'POST' && sentBody(options).preview);
   expect(previews).toHaveLength(1);
-  expect(sentBody(previews[0][1]).window).toMatchObject({ panel: 'dashboard', console_errors: expect.any(Number) });
+  expect(sentBody(previews[0][1]).window).toMatchObject({ console_errors: expect.any(Number) });
 });
 
 test('the sheet sends the remark, who sent it, the workspace id, the preview token and the snapshot the preview was built from', async () => {

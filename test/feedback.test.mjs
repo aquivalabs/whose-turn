@@ -581,24 +581,51 @@ test('the admin token goes only to the built-in relay or an allow-listed host', 
 });
 
 test('a preview returns the exact payload and a token; the send with that token carries those diagnostics, and nothing is sent by the preview', async () => {
+  // Setup
   const { http, calls } = stub();
   const reports = { list: () => [], add: () => {}, states: async () => [], relayUrl: RELAY };
-  const facts = { hidden: '', stale: false, lastAttemptAt: Date.now(), lastSuccessAt: Date.now(), failures: [], customRules: false, workflowRunsOff: 0, rows: { your_move: 2, waiting: 0, done: 0, failing_checks: 0, review_requested: 0, mentions: 0 } };
+  const facts = { hidden: '', failures: [], sources: ['github'], customRules: false, workflowRunsOff: 0 };
   const registry = emptyRegistry({ workspaces: [{ id: 'a', sourceTypes: ['github'], diagnosticFacts: () => facts }], settings: { poll_seconds: 120 } });
   const api = await startTestApi({ registry, http, reports, version: '1.2.3' });
   try {
+    // Exercise
     const preview = await (await api.post('/api/feedback', { preview: true, from: 'mcp:claude-code', agent: { tools: ['whose_turn_state'] } }, { 'X-Whose-Turn-Plugin': '1.0.13' })).json();
-    assert.equal(calls.length, 0);
-    assert.equal(preview.preview.diagnostics.channel, 'mcp:claude-code');
-    assert.equal(preview.preview.diagnostics['plugin.version_seen'], '1.0.13');
-    assert.equal(preview.preview.diagnostics['settings.poll_seconds'], 120);
-    assert.equal(preview.preview.diagnostics['settings.history_days'], 14);
-    assert.equal(preview.preview.diagnostics['rows.your_move'], '1-5');
-    facts.rows.your_move = 30;
+    facts.workflowRunsOff = 2;
     await api.post('/api/feedback', { kind: 'bug', title: 'T', from: 'mcp:claude-code', preview_token: preview.preview_token });
-    assert.deepEqual(calls[0].body.diagnostics, preview.preview.diagnostics);
     await api.post('/api/feedback', { kind: 'bug', title: 'T2', from: 'mcp:claude-code', preview_token: 'made-up' });
-    assert.equal(calls[1].body.diagnostics['rows.your_move'], '21+');
+    // Verify
+    assert.equal(calls.length, 2);
+    assert.equal(preview.preview.diagnostics.channel, 'mcp:claude-code');
+    assert.equal(preview.preview.diagnostics['versions.plugin'], '1.0.13');
+    assert.equal(preview.preview.diagnostics['settings.poll_seconds'], 120);
+    assert.equal('settings.history_days' in preview.preview.diagnostics, false);
+    assert.equal(preview.preview.diagnostics['setup.workflow_runs_off'], 0);
+    assert.deepEqual(calls[0].body.diagnostics, preview.preview.diagnostics);
+    assert.equal(calls[1].body.diagnostics['setup.workflow_runs_off'], 2);
+  } finally {
+    api.server.close();
+  }
+});
+
+test('a report through Claude carries the description the window last sent, with its age, and none when no window has connected', async () => {
+  // Setup
+  const { http, calls } = stub();
+  const reports = { list: () => [], add: () => {}, states: async () => [], relayUrl: RELAY };
+  const api = await startTestApi({ registry: emptyRegistry(), http, reports, version: '1.2.3' });
+  try {
+    // Exercise
+    await api.post('/api/feedback', { kind: 'bug', title: 'Before', from: 'mcp:claude-code' });
+    const refused = await (await api.post('/api/client', { client: 'Safari' })).json();
+    await api.post('/api/client', { client: { theme: 'dark', mode: 'app', browser: { name: 'Arc', version: '131' }, secret: '/Users/pat' } });
+    await api.post('/api/feedback', { kind: 'bug', title: 'After', from: 'mcp:claude-code' });
+    // Verify
+    assert.equal(refused.error.details[0].reason, 'INVALID_ARGUMENT');
+    assert.equal(calls[0].body.diagnostics['client.age_min'], 'none');
+    assert.equal('theme' in calls[0].body.environment, false);
+    assert.equal(calls[1].body.diagnostics['client.age_min'], 0);
+    assert.equal(calls[1].body.environment.theme, 'dark');
+    assert.deepEqual(calls[1].body.environment.browser, { name: 'Arc', version: '131' });
+    assert.doesNotMatch(JSON.stringify(calls[1].body), /Users\/pat/);
   } finally {
     api.server.close();
   }
