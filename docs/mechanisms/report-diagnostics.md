@@ -13,7 +13,8 @@ built the first block; RMA-481 replaced it with this one.
 
 | File | Role |
 |---|---|
-| `lib/diagnostics.mjs` | `buildDiagnostics`, the block itself; `openSourceStats`, the per-type poll record; `failureToken`, `channelOf`, `sourceType`, `fitForRelay` |
+| `lib/diagnostics.mjs` | `buildDiagnostics`, the block itself; `failureToken`, `channelOf`, `sourceType`, `fitForRelay` |
+| `lib/source-stats.mjs` | `openSourceStats`, the per-type poll record |
 | `lib/api.mjs` | `POST /api/feedback` builds the block for a preview and a send; `POST /api/client` keeps the window's last description |
 | `lib/workspace.mjs` | `diagnosticFacts()` per workspace, and `onPoll(type, code)` after every poll of every source |
 | `server.mjs` | opens the source statistics and flushes them on quit and restart |
@@ -45,7 +46,7 @@ A source type is a built-in connector type or `other`. A failure token is
 **The source statistics.** `openSourceStats` keeps, per source type, the time of the last poll that
 failed in nothing and of the last that failed in anything, a partial failure included, plus the polls and
 failure codes of each hour for the last 24 hours. They sit in `<data>/source-stats.json`, written a
-second after a poll and on quit or restart, and a damaged entry is dropped on load.
+minute after a poll and on quit or restart, and a damaged entry is dropped on load.
 
 **The window client.** The window posts `clientHere()` to `POST /api/client` each time its stream opens.
 The server keeps the last one in memory. A report from the window carries the description the window

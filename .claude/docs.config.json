@@ -103,6 +103,7 @@
       "id": "report-diagnostics",
       "paths": [
         "lib/diagnostics.mjs",
+        "lib/source-stats.mjs",
         "web/src/lib/window-report.ts",
         "web/src/lib/client-report.ts"
       ],
