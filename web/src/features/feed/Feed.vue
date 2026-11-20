@@ -3,7 +3,7 @@ import { BOLT } from '@/lib/icons.ts';
 // What changed: newest first, filtered by source, searched by words, grouped by ticket or flat; unread stays lit until clicked.
 import { computed, nextTick, ref, watch } from 'vue';
 import { refAutoReset, watchDebounced } from '@vueuse/core';
-import { snapshot, ui, now, setMarks, tellProblem, holdScroller, noDataText } from '@/store.ts';
+import { snapshot, ui, now, setMarks, tellProblem, noDataText } from '@/store.ts';
 import { badgesFor, isNew, matchesQuery, groupFeed, kindsLabel, moveKeys } from '@/lib/feed.ts';
 import type { FeedGroup } from '@/lib/feed.ts';
 import type { ConnectorSummary, FeedItem } from '@/lib/types.ts';
@@ -21,7 +21,6 @@ import { useText } from '@/i18n/index.ts';
 import { useFeedState } from './useFeedState.ts';
 const emit = defineEmits<{ open: [item: FeedItem] }>();
 const t = useText();
-const holdPanelScroller = holdScroller('feed');
 const feedState = useFeedState();
 const views = computed(() => [
   { id: 'ticket', label: t('feed.views.ticket') },
@@ -193,7 +192,7 @@ const restoreMarks = async () => {
     <p v-if="!snapshot.feed.length" class="empty">
       {{ noDataText('feed.noData') || t('feed.empty') }}
     </p>
-    <ol v-else :ref="holdPanelScroller" class="feed__list">
+    <ol v-else class="feed__list">
       <template v-if="feedState.view === 'ticket'">
         <AnimatePresence :initial="false">
         <Motion

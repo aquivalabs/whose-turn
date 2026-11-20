@@ -4,7 +4,7 @@ const at = (daysAgo: number) => hoursAgo(daysAgo * 24);
 
 export const feedbackSheetStorybookMock = {
   preview: {
-    preview: { environment: { os: 'sample-os', version: '1.2.0' }, diagnostics: { channel: 'window', 'rows.your_move': '1-5' } },
+    preview: { environment: { os: 'sample-os', version: '1.2.0' }, diagnostics: { channel: 'window', 'sources.github.state': 'ok' } },
     preview_token: 'preview-1',
   },
   reports: [

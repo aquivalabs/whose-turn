@@ -25,7 +25,7 @@ window takes a source's feed badge and icon tone from the connector summary, nev
 |---|---|
 | `lib/adapter.mjs` | `Adapter`, the base class every adapter extends; it supplies `links`, `persistedCache`, `badge` and `tone`, and its `poll` refuses |
 | `lib/contract.mjs` | `CONTRACT_VERSION`, `KINDS`, `SHAPES` (the fields and closed values of each kind), `adapterProblems`, `resultProblems`, `ContractError` |
-| `lib/failure.mjs` | `FAILURE_CODES`, `ERROR_CLASSES`, `RateLimited`, `SetupError`, `failureCode`, `errorClass`, `describeFailure`, `isFailure`, `partFailed`, `pickFailure`: a failure read from the error object, ADR 0017 |
+| `lib/failure.mjs` | `FAILURE_CODES`, `ERROR_CLASSES`, `RateLimited`, `SetupError`, `failureCode`, `errorClass`, `describeFailure`, `isFailure`, `partFailed`, `pickFailure`, `bySeverity`: a failure read from the error object, ADR 0017 |
 | `types/connector.d.ts` | The same contract as TypeScript types, shipped in the package: `Adapter`, `PollContext`, `PollResult` and one interface per kind |
 | `connectors/index.mjs` | `CONNECTORS`, the registry of types; `connectorCatalogue` leaves out a connector that exports `experimental: true` |
 | `connectors/module.mjs` | The `module` type: `loadAdapter` imports and checks a user adapter, `pollAdapter` polls it and checks the result |

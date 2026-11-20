@@ -1,7 +1,7 @@
 import type * as Store from '@/store.ts';
 import { beforeEach, expect, test, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/vue';
-import { closeTopLayer, justHandled, scrollers, setMarks, showInFeed, snapshot, ui } from '@/store.ts';
+import { closeTopLayer, justHandled, setMarks, showInFeed, snapshot, ui } from '@/store.ts';
 import { turnRow as row } from '@/test-rows.ts';
 import YourMove from './YourMove.vue';
 import NoteModal from './NoteModal.vue';
@@ -308,15 +308,6 @@ test('a stream reconnect clears the problem lines of refused rows', async () => 
   ui.reconnects++;
 
   await vi.waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
-});
-
-test('the panel hands its scroll element to the store and takes it back when it goes', async () => {
-  const { unmount } = render(YourMove);
-  await screen.findByText('Review nw-1');
-
-  expect(scrollers.your_move?.classList.contains('row-scroll')).toBe(true);
-  unmount();
-  expect(scrollers.your_move).toBeNull();
 });
 
 test('Mark handled on an open row is a check icon whose words show as its hint', async () => {

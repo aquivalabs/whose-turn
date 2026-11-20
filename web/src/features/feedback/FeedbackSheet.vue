@@ -2,12 +2,10 @@
 // Report: one field in the user's words; the server's composer shapes the issue and files it with the maintainer's tracker; the list below shows what this machine filed with the state the tracker reports.
 import { AnimatePresence, Motion } from 'motion-v';
 import { computed, ref, watch, nextTick } from 'vue';
-import { scrollers, snapshot, ui } from '@/store.ts';
-import { dark } from '@/scheme.ts';
+import { clientHere, snapshot, ui } from '@/store.ts';
 import { getJson, post, problemsOf } from '@/lib/api.ts';
 import { SERVER_DOWN, TEXT_KEPT, writeProblem } from '@/lib/problems.ts';
 import type { ApiError, FiledReport } from '@/lib/types.ts';
-import { describeClient } from '@/lib/client-report.ts';
 import { describeWindow, recentApiFailures } from '@/lib/window-report.ts';
 import { fold } from '@/motion.ts';
 import { ago } from '@/lib/time.ts';
@@ -46,24 +44,13 @@ const previewToken = ref('');
 const showPayload = ref(false);
 const reportPage = (id: string) => '/report?id=' + encodeURIComponent(id);
 const describeHere = () => ({
-  client: describeClient({
-    navigator,
-    screen,
-    devicePixelRatio,
-    innerWidth,
-    innerHeight,
-    dark: dark.value,
-    mode: ui.mode,
-  }),
+  client: clientHere(),
   window: describeWindow({
-    layers: ui,
-    fontPx: parseFloat(getComputedStyle(document.documentElement).fontSize) || 0,
     consoleErrors: ui.consoleErrors,
     reconnects: ui.reconnects,
     lastEventAt: ui.lastEventAt,
     now: Date.now(),
     apiFailures: recentApiFailures(),
-    boxes: { your_move: scrollers.your_move ?? null, waiting: scrollers.waiting ?? null, feed: scrollers.feed ?? null },
   }),
 });
 const described = ref<ReturnType<typeof describeHere> | null>(null);

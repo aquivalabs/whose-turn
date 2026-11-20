@@ -98,6 +98,15 @@
         "web/src/stories/fixtures.ts"
       ],
       "doc": "docs/mechanisms/storybook.md"
+    },
+    {
+      "id": "report-diagnostics",
+      "paths": [
+        "lib/diagnostics.mjs",
+        "web/src/lib/window-report.ts",
+        "web/src/lib/client-report.ts"
+      ],
+      "doc": "docs/mechanisms/report-diagnostics.md"
     }
   ],
   "surfaceRules": {
