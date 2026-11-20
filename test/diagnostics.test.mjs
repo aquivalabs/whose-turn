@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import { fakeSource } from './fixtures/fake-source.mjs';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { buildDiagnostics, channelOf, fitForRelay, openSourceStats, sourceType } from '../lib/diagnostics.mjs';
+import { buildDiagnostics, channelOf, fitForRelay, sourceType } from '../lib/diagnostics.mjs';
+import { openSourceStats } from '../lib/source-stats.mjs';
 import { RateLimited, failureCode } from '../lib/failure.mjs';
 import { ContractError } from '../lib/contract.mjs';
 import { createWorkspace } from '../lib/workspace.mjs';
@@ -83,7 +84,7 @@ test('source statistics keep a day of polls and codes per type, the last good an
   assert.deepEqual(reopened.of('jira'), { polls: 0, codes: {}, lastOk: 0, lastFail: 0 });
 });
 
-test('source statistics ignore a damaged file and reach the disk a second after a poll without a flush', () => {
+test('source statistics ignore a damaged file and reach the disk a minute after a poll without a flush', () => {
   // Setup
   mock.timers.enable({ apis: ['setTimeout'] });
   const dir = scratchDir('wt-diag-');
@@ -93,10 +94,10 @@ test('source statistics ignore a damaged file and reach the disk a second after 
   // Exercise
   stats.record('jira', 'TIMEOUT');
   const before = JSON.parse(readFileSync(file, 'utf8')).hours.length;
-  mock.timers.tick(1000);
+  mock.timers.tick(60000);
   // Verify
   assert.equal(before, 2);
-  assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), { hours: [{ hour: Math.floor(NOW / 3600000), types: { jira: { polls: 1, TIMEOUT: 1 } } }], last: { jira: { fail: NOW } } });
+  assert.deepEqual(JSON.parse(readFileSync(file, 'utf8')), { hours: [{ hour: Math.floor(NOW / 3600000), types: { jira: { polls: 1, TIMEOUT: 1 } } }], last: { jira: { lastFail: NOW } } });
   assert.equal(existsSync(file), true);
   mock.timers.reset();
 });

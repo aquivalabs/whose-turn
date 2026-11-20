@@ -16,7 +16,7 @@ import { notifier } from './lib/notify.mjs';
 import { loadChangelog } from './lib/changelog.mjs';
 import { createUpdater, pinnedVersion, quitServer, restartServer, runsInstalled } from './lib/update.mjs';
 import { listOf } from './lib/text.mjs';
-import { openSourceStats } from './lib/diagnostics.mjs';
+import { openSourceStats } from './lib/source-stats.mjs';
 import { adaptersDirOf, writeAdapterShim } from './connectors/module.mjs';
 
 const appDir = dirname(fileURLToPath(import.meta.url));
