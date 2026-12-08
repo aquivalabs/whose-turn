@@ -1,0 +1,7 @@
+{"at": "2026-12-08T12:26:46.331323Z", "hash": "8950bb4cf55fd3f10fb4d925bdeedd64dd8934642a22e955b04c9604af2fbf32", "round": 1, "lens": "craft", "verdict": "PASS", "score": 10, "findings": 0, "unique": 0, "refuted": 0}
+{"at": "2026-12-08T12:26:46.331780Z", "hash": "8950bb4cf55fd3f10fb4d925bdeedd64dd8934642a22e955b04c9604af2fbf32", "round": 1, "lens": "architecture", "verdict": "PASS", "score": 10, "findings": 0, "unique": 0, "refuted": 0}
+{"at": "2026-12-08T12:26:46.331785Z", "hash": "8950bb4cf55fd3f10fb4d925bdeedd64dd8934642a22e955b04c9604af2fbf32", "round": 1, "lens": "tests", "verdict": "PASS", "score": 10, "findings": 0, "unique": 0, "refuted": 0}
+{"at": "2026-12-08T12:26:46.331788Z", "hash": "8950bb4cf55fd3f10fb4d925bdeedd64dd8934642a22e955b04c9604af2fbf32", "round": 1, "lens": "docs", "verdict": "PASS", "score": 10, "findings": 0, "unique": 0, "refuted": 0}
+{"at": "2026-12-08T12:26:46.331790Z", "hash": "8950bb4cf55fd3f10fb4d925bdeedd64dd8934642a22e955b04c9604af2fbf32", "round": 1, "lens": "security", "verdict": "PASS", "score": 10, "findings": 0, "unique": 0, "refuted": 0}
+{"at": "2026-12-08T12:26:46.331793Z", "hash": "8950bb4cf55fd3f10fb4d925bdeedd64dd8934642a22e955b04c9604af2fbf32", "round": 1, "lens": "leak", "verdict": "PASS", "score": 10, "findings": 0, "unique": 0, "refuted": 0}
+{"at": "2026-12-08T12:26:46.331796Z", "hash": "8950bb4cf55fd3f10fb4d925bdeedd64dd8934642a22e955b04c9604af2fbf32", "round": 1, "lens": "security-scan", "verdict": "PASS", "score": 10, "findings": 0, "unique": 0, "refuted": 0}
