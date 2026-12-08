@@ -219,6 +219,7 @@ const restoreMarks = async () => {
                   :text="group.id"
                   :url="group.row ? group.row.ticket_url : group.items[0].url"
                   class="ticket-key feed__group-ticket"
+                  @click.stop
                 />
                 <span v-if="group.row || group.title" class="feed__group-sum">{{
                   group.row ? group.row.summary : group.title

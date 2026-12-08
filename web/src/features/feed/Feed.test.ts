@@ -109,6 +109,19 @@ test('a ticket group folding keeps its events on the page until the exit has pla
   state.openGroups.clear();
 });
 
+test('opening a ticket group link in a background tab leaves the group folded', async () => {
+  snapshot.feed = [{ id: 'a', source: 's', key: 'NW-1', url: 'https://example.com/NW-1', at: '2026-11-02T10:00:00Z' }] as FeedItem[];
+  const state = useFeedState();
+  state.query = '';
+  state.view = 'ticket';
+  state.openGroups.clear();
+  render(Feed);
+
+  await fireEvent.click(await screen.findByRole('link', { name: 'NW-1' }), { metaKey: true });
+
+  expect(state.openGroups.has('NW-1')).toBe(false);
+});
+
 const accordionFeed = [
   { id: 'a1', source: 's', key: 'NW-1', kind: 'comment', at: '2026-11-02T10:00:00Z', body: 'First comment' },
   { id: 'a2', source: 's', key: 'NW-1', kind: 'comment', at: '2026-11-02T10:05:00Z', body: 'Second comment' },
