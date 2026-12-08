@@ -4,6 +4,8 @@ What changed for you in each version of Whose Turn. The format follows [Keep a C
 
 ## [Unreleased]
 
+## [1.0.0-beta.11] - 2026-12-08
+
 ### Changed
 
 - What a report sends along is now short and readable: the versions in use, how each kind of source is doing with its errors of the last day, what you changed from the defaults, and exact numbers instead of ranges. Scroll position, font size and the open panel are no longer sent. You can still see the exact contents under What is sent before you send. RMA-481.
