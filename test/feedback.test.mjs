@@ -616,7 +616,7 @@ test('a report through Claude carries the description the window last sent, with
     // Exercise
     await api.post('/api/feedback', { kind: 'bug', title: 'Before', from: 'mcp:claude-code' });
     const refused = await (await api.post('/api/client', { client: 'Safari' })).json();
-    await api.post('/api/client', { client: { theme: 'dark', mode: 'app', browser: { name: 'Arc', version: '131' }, secret: '/Users/pat' } });
+    await api.post('/api/client', { client: { theme: 'dark', mode: 'app', browser: { name: 'Arc', version: '131' }, home: '/Users/pat' } });
     await api.post('/api/feedback', { kind: 'bug', title: 'After', from: 'mcp:claude-code' });
     // Verify
     assert.equal(refused.error.details[0].reason, 'INVALID_ARGUMENT');
